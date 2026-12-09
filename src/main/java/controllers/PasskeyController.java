@@ -241,6 +241,12 @@ public class PasskeyController {
                 StringUtils.isNotBlank(body) &&
                 dataService.isValidNonce(app, request)) {
 
+                // The allowlist authorized the username when the challenge was issued. Check it
+                // again so a flow id cannot register an address the allowlist rejects.
+                if (StringUtils.isBlank(username) || !AppUtils.isAllowedDomain(app, username)) {
+                    return Response.badRequest();
+                }
+
                 var webAuthnManager = WebAuthnManager.createNonStrictWebAuthnManager();
 
                 byte[] challenge = CacheUtils.getAndRemoveRegisterChallenge(
@@ -362,6 +368,7 @@ public class PasskeyController {
 
         String body = request.getBody();
         if (user != null && isAllowedOrigin(app, request) &&
+            AppUtils.isAllowedDomain(app, user.getUsername()) &&
             StringUtils.isNotBlank(body) && dataService.isValidNonce(app, request)) {
             var manager = WebAuthnManager.createNonStrictWebAuthnManager();
             AuthenticationData authData = manager.parseAuthenticationResponseJSON(body);

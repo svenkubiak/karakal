@@ -96,6 +96,26 @@ class CacheUtilsTests {
     }
 
     @Test
+    void registerFlowIdIsBoundToTheUsernameItWasIssuedFor() {
+        CacheUtils.cacheRegisterChallenge("flow", APP, USER, VICTIM_CHALLENGE);
+
+        assertNull(CacheUtils.getAndRemoveRegisterChallenge("flow", APP, "rejected@other.org"),
+                "a flow id must not hand the challenge to a different username");
+        assertArrayEquals(VICTIM_CHALLENGE, CacheUtils.getAndRemoveRegisterChallenge("flow", APP, USER),
+                "the rejected lookup must not consume the challenge");
+    }
+
+    @Test
+    void loginFlowIdIsBoundToTheUsernameItWasIssuedFor() {
+        CacheUtils.cacheLoginChallenge("flow", APP, USER, VICTIM_CHALLENGE);
+
+        assertNull(CacheUtils.getAndRemoveLoginChallenge("flow", APP, "rejected@other.org"),
+                "a flow id must not hand the challenge to a different username");
+        assertArrayEquals(VICTIM_CHALLENGE, CacheUtils.getAndRemoveLoginChallenge("flow", APP, USER),
+                "the rejected lookup must not consume the challenge");
+    }
+
+    @Test
     void registerAndLoginChallengesAreIndependent() {
         CacheUtils.cacheRegisterChallenge("flow", APP, USER, VICTIM_CHALLENGE);
         CacheUtils.cacheLoginChallenge("flow", APP, USER, ATTACKER_CHALLENGE);
